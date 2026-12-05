@@ -1,7 +1,7 @@
 # elizabethbennet991748 Runners Linux pool
 
 Three independently scheduled standard Ubuntu 24.04 GitHub-hosted workers join
-my existing Runners fleet. This is an independently owned repository, not a
+each of my Billy Bishop and Maestro fleets. This is an independently owned repository, not a
 fork. Its workflows check out only this repository. All three workers use
 `github-linux-elizabeth` as their account pool tag and have distinct run labels.
 
@@ -12,6 +12,19 @@ fork. Its workflows check out only this repository. All three workers use
 | 1 | agent.yml | :10 | runners-single-agent |
 | 2 | agent-2.yml | :40 | runners-single-agent-2 |
 | 3 | agent-3.yml | :25 | runners-single-agent-3 |
+
+Maestro has independent jobs and queues:
+
+| Worker | Workflow | Hourly trigger, UTC | Concurrency group |
+| --- | --- | --- | --- |
+| 1 | hetpdev-agent.yml | :22 | hetpdev-fleet-agent-1 |
+| 2 | hetpdev-agent-2.yml | :42 | hetpdev-fleet-agent-2 |
+| 3 | hetpdev-agent-3.yml | :02 | hetpdev-fleet-agent-3 |
+
+All existing schedules are unchanged. The third Maestro workflow uses
+`https://maestro.hetp.dev` and the existing `HETP_DEV_JOIN_TOKEN` encrypted
+repository secret. The older Hetp workflows use `runners.hetp.dev`, which
+exposes the same agent registrations in Maestro.
 
 Each worker has one active job and its own waiting replacement. GitHub scopes
 these groups to this repository. `cancel-in-progress: false` preserves the
@@ -33,7 +46,7 @@ from the control plane and verified against its SHA-256 digest. GitHub API and
 job-session tokens are omitted from its environment, and checkout credentials
 are not persisted.
 
-Run either workflow manually from Actions to request that worker. The optional
+Run the relevant workflow manually from Actions to request that worker. The optional
 runtime_minutes input accepts 30–345 minutes. Disable a worker's workflow to
 stop replacement requests and cancel its active run to stop its current host.
 The other workers and account pools are unaffected.
